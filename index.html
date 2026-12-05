@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Beatlabbet – gör ett beat, förstå takten</title>
+  <meta name="description" content="Bygg beats i en stegsekvenserare och förstå takten: puls och BPM, notvärden som bråk, genrernas mönster, låtform och en egen studio med delningskod.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#3b2f8f">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script></head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Beatlabbet</h1>
+      <p class="lead">Ett beat är matte i tid: 16 rutor, ett tempo och några bråk. Bygg, lyssna – och förstå varför det svänger.</p>
+      <p class="soundnote" id="soundnote">🔊 Appen har ljud, men inget spelas förrän du trycker på något. Allt går att göra med ljudet av – titta på rutnätet och spelhuvudet.</p>
+      <div class="shared" id="shared-banner" hidden>
+        <p>Någon har delat en beat med dig via länken.</p>
+        <button class="primary" type="button" data-go="studio">Öppna i Studion</button>
+      </div>
+      <div class="stations">
+        <button class="station" data-go="tempo" type="button"><span class="emoji" aria-hidden="true">⏱️</span><b>Puls och tempo</b><small>tappa takten, räkna BPM och millisekunder</small><i id="star-tempo"></i></button>
+        <button class="station" data-go="notes" type="button"><span class="emoji" aria-hidden="true">½</span><b>Notvärden som bråk</b><small>1/4, 1/8 och 1/16 i rutnätet</small><i id="star-notes"></i></button>
+        <button class="station" data-go="genre" type="button"><span class="emoji" aria-hidden="true">🥁</span><b>Genrernas mönster</b><small>bygg house, trap, reggaeton …</small><i id="star-genre"></i></button>
+        <button class="station" data-go="form" type="button"><span class="emoji" aria-hidden="true">🧱</span><b>Låtform</b><small>intro, vers, refräng, brygga</small><i id="star-form"></i></button>
+        <button class="station" data-go="studio" type="button"><span class="emoji" aria-hidden="true">🎛️</span><b>Studion</b><small>gör din egen beat och dela koden</small><i id="star-studio"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="emoji" aria-hidden="true">📝</span><b>Slutprovet</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row"><button class="secondary" data-go="info" type="button">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Alla ljud görs i webbläsaren. Din beat sparas bara på den här enheten – en delningskod ligger i länken, ingenting laddas upp.</p>
+    </section>
+
+    <!-- Station 1: pulse and tempo -->
+    <section class="screen" id="tempo" hidden>
+      <h2>Puls och tempo <span class="count" id="tempo-count"></span></h2>
+      <div class="end" id="tempo-end"></div>
+      <div class="work" id="tempo-explore">
+        <p class="task">Pulsen är de jämna slagen du nickar till. Tempot mäts i <b>BPM</b> – slag per minut. Dra i reglaget och se hur lång tid det blir mellan slagen.</p>
+        <div class="stage tempo-stage">
+          <div class="pulse-row"><span class="dot" id="tempo-dot" aria-hidden="true"></span><output class="big-num" id="tempo-bpm">100 BPM</output></div>
+          <input type="range" id="tempo-slider" min="50" max="180" step="1" value="100" aria-label="Tempo i BPM">
+          <p class="calc" id="tempo-calc" aria-live="polite"></p>
+          <div class="row"><button class="secondary" id="tempo-play" type="button" aria-pressed="false">▶ Spela pulsen</button></div>
+        </div>
+        <p class="task">Vad tror du händer med tiden mellan slagen om du dubblar BPM? Prova – och gå sedan till utmaningen.</p>
+        <button class="primary" id="tempo-go" type="button">Till utmaningen →</button>
+      </div>
+      <div class="work" id="tempo-work" hidden>
+        <p class="question" id="tempo-q"></p>
+        <div id="tempo-box"></div>
+        <p class="feedback" id="tempo-fb" aria-live="assertive"></p>
+        <button class="primary" id="tempo-next" type="button" hidden>Nästa</button>
+      </div>
+    </section>
+
+    <!-- Station 2: note values as fractions -->
+    <section class="screen" id="notes" hidden>
+      <h2>Notvärden som bråk <span class="count" id="notes-count"></span></h2>
+      <div class="end" id="notes-end"></div>
+      <div class="work" id="notes-explore">
+        <p class="task">En takt i 4/4 är <b>en hel</b>. Rutnätet delar den i 16 sextondelar. Varje notvärde är ett bråk av takten – och ett antal rutor.</p>
+        <div class="stage ladder" id="notes-ladder"></div>
+        <p class="task">Regeln: <b>antal rutor = 16 · bråket</b>. En åttondel är 16 · 1/8 = 2 rutor.</p>
+        <button class="primary" id="notes-go" type="button">Till utmaningen →</button>
+      </div>
+      <div class="work" id="notes-work" hidden>
+        <p class="question" id="notes-q"></p>
+        <div id="notes-box"></div>
+        <div class="row" id="notes-actions"></div>
+        <p class="feedback" id="notes-fb" aria-live="assertive"></p>
+        <button class="primary" id="notes-next" type="button" hidden>Nästa</button>
+      </div>
+    </section>
+
+    <!-- Station 3: rebuild a style's typical pattern -->
+    <section class="screen" id="genre" hidden>
+      <h2>Genrernas mönster <span class="count" id="genre-count"></span></h2>
+      <div class="end" id="genre-end"></div>
+      <div class="work" id="genre-work">
+        <div class="brief"><b id="genre-name"></b> <small id="genre-bpm"></small><p id="genre-text"></p></div>
+        <div id="genre-grid"></div>
+        <div class="row">
+          <button class="secondary" id="genre-play" type="button" aria-pressed="false">▶ Spela</button>
+          <button class="primary" id="genre-check" type="button">Kolla mönstret</button>
+          <button class="ghost" id="genre-hint" type="button">Ledtråd</button>
+        </div>
+        <p class="feedback" id="genre-fb" aria-live="assertive"></p>
+        <button class="primary" id="genre-next" type="button" hidden>Nästa</button>
+      </div>
+    </section>
+
+    <!-- Station 4: song form -->
+    <section class="screen" id="form" hidden>
+      <h2>Låtform <span class="count" id="form-count"></span></h2>
+      <div class="end" id="form-end"></div>
+      <div class="work" id="form-work">
+        <p class="question" id="form-q"></p>
+        <ol class="timeline" id="form-line" aria-label="Låtens delar i ordning"></ol>
+        <div id="form-box"></div>
+        <p class="feedback" id="form-fb" aria-live="assertive"></p>
+        <button class="primary" id="form-next" type="button" hidden>Nästa</button>
+      </div>
+    </section>
+
+    <!-- Station 5: the studio – your own beat, missions and a share code -->
+    <section class="screen" id="studio" hidden>
+      <h2>Studion</h2>
+      <div class="end" id="studio-end"></div>
+      <div class="work" id="studio-work">
+        <div id="studio-grid"></div>
+        <div class="row transport">
+          <button class="primary" id="studio-play" type="button" aria-pressed="false">▶ Spela</button>
+          <label class="tempo-ctl"><span id="studio-bpm-lab">100 BPM</span><input type="range" id="studio-bpm" min="60" max="180" step="1" value="100" aria-label="Tempo i BPM"></label>
+          <button class="ghost" id="studio-prog" type="button"></button>
+        </div>
+        <p class="calc" id="studio-calc"></p>
+        <div class="row">
+          <label class="sel"><span>Mall</span><select id="studio-preset" aria-label="Ladda ett mönster"></select></label>
+          <button class="ghost" id="studio-clear" type="button">Töm</button>
+          <button class="secondary" id="studio-share" type="button">Dela</button>
+        </div>
+        <div class="sharebox" id="studio-sharebox" hidden>
+          <p>Din delningskod – hela beaten ligger i koden och i länken. Inget sparas på nätet.</p>
+          <input id="studio-code" readonly aria-label="Delningskod">
+          <div class="row"><button class="ghost" id="studio-copy" type="button">Kopiera länken</button></div>
+        </div>
+        <div class="row open-row">
+          <input id="studio-paste" placeholder="Klistra in en kod" aria-label="Klistra in en delningskod" autocomplete="off">
+          <button class="ghost" id="studio-open" type="button">Öppna kod</button>
+        </div>
+        <div class="missions">
+          <h3>Producentuppdrag</h3>
+          <ul id="studio-missions"></ul>
+          <div class="row"><button class="primary" id="studio-done" type="button">Jag är klar</button></div>
+        </div>
+        <p class="feedback" id="studio-fb" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- The quiz: core.js fills it from BANK in content.js -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutprovet <span class="count" id="q-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="primary" id="q-next" type="button" hidden>Nästa fråga</button>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <p class="task">Beatlabbet kopplar musikens byggstenar till matematik: tempo är proportionalitet (BPM ↔ millisekunder per slag) och notvärden är bråk av en takt. Eleven bygger i en stegsekvenserare – ett digitalt verktyg för musikskapande – och arbetar med puls, rytm, tempo, genretypiska mönster och form.</p>
+      <h3>Det här tränar appen (Lgr22, åk 7–9)</h3>
+      <ul class="lgr">
+        <li><b>MU.7-9.2.4</b> Musikaliska byggstenar: puls, rytm, tempo, taktarter, klang, tonhöjd, dynamik, fraser, perioder, musikalisk form, ackord, ackompanjemangsmodeller och basgångar.</li>
+        <li><b>MU.7-9.2.2</b> Ackord-, melodi-, bas- och slagverksinstrument samt digitala verktyg för musicerande och musikskapande.</li>
+        <li><b>MU.7-9.1.3</b> Komposition i olika genrer, till exempel visor, ljudkompositioner och låtar.</li>
+        <li><b>MA.7-9.1.4</b> Matematiska lagar och regler samt deras användning vid beräkningar med tal i bråk-, decimal- och potensform.</li>
+        <li><b>MA.7-9.5.1</b> Proportionalitet och hur det används för att uttrycka skala, likformighet och förändring.</li>
+      </ul>
+      <h3>I en lektion</h3>
+      <ol class="lesson">
+        <li>Starta med <i>Puls och tempo</i> på projektorn: låt klassen tappa takten tillsammans och räkna ut ms per slag på tavlan.</li>
+        <li>Eleverna gör <i>Notvärden som bråk</i> och <i>Genrernas mönster</i> i par – en läser beskrivningen, en bygger.</li>
+        <li>Avsluta i <i>Studion</i>: varje par gör en beat med uppdragen, delar koden och spelar upp för en annan grupp.</li>
+      </ol>
+      <p class="task">Mönstren är förenklade, typiska mönster för en stil – inga upphovsrättsskyddade låtar. Tempon anges ungefärligt. Allt fungerar utan ljud via rutnätet och spelhuvudet; ljud spelas först när eleven trycker. Inga uppgifter om eleven sparas utanför enheten.</p>
+      <p class="task">Om hörsel och ljudnivå: <a href="https://www.1177.se/" target="_blank" rel="noopener">1177.se</a> (sök på hörselskador).</p>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="synth.js"></script>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
